@@ -25,7 +25,14 @@ const isDemoAddress = (to: string) => /@example\.(com|org|net)$/i.test(to);
 
 type Attachment = { filename: string; content: Buffer; cid: string };
 
-async function send(to: string | null, subject: string, text: string, html: string, attachments: Attachment[] = []) {
+async function send(
+  to: string | null,
+  subject: string,
+  text: string,
+  html: string,
+  attachments: Attachment[] = [],
+  replyTo?: string,
+) {
   // A customer registered at the front desk may have left no e-mail.
   if (!to) return;
   if (isDemoAddress(to)) {
@@ -40,7 +47,7 @@ async function send(to: string | null, subject: string, text: string, html: stri
     }
     throw new Error("L'envoi d'e-mails n'est pas configuré (GMAIL_USER, GMAIL_APP_PASSWORD).");
   }
-  await transporter.sendMail({ from: `"Escale Parking" <${user}>`, to, subject, text, html, attachments });
+  await transporter.sendMail({ from: `"Escale Parking" <${user}>`, to, subject, text, html, attachments, replyTo });
 }
 
 /** Text from a form or the database, inside the e-mail's HTML: never read as markup. */
@@ -157,5 +164,27 @@ export async function sendBookingConfirmation(booking: Booking, parking: Parking
   <p>À votre retour, ouvrez votre réservation et appuyez sur « J'ai mes bagages » : la navette vient vous chercher. Un imprévu ? Appelez le ${SUPPORT_PHONE}, 24h/24.</p>
   <p><a href="${link}" style="display:inline-block;background:#b91c1c;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none">Ouvrir ma réservation</a></p>`),
     [{ filename: `${booking.reference}.png`, content: qr, cid: "arrival-qr" }],
+  );
+}
+
+/**
+ * A message from the landing page's contact form, to the team's inbox (CONTACT_EMAIL,
+ * else the sending address). "Reply" answers the customer directly.
+ */
+export async function sendContactMessage(message: { name: string; email: string; message: string }) {
+  const inbox = process.env.CONTACT_EMAIL || user || null;
+  await send(
+    inbox,
+    `Question de ${message.name} (site)`,
+    `${message.name} <${message.email}> a écrit depuis le site :
+
+${message.message}
+
+Répondez à cet e-mail pour lui répondre.`,
+    layout(`<p><strong>${escapeHtml(message.name)}</strong> (${escapeHtml(message.email)}) a écrit depuis le site :</p>
+  <p style="white-space:pre-wrap;border-left:3px solid #b91c1c;padding-left:12px;margin:16px 0">${escapeHtml(message.message)}</p>
+  <p style="color:#737373">Répondez à cet e-mail pour lui répondre directement.</p>`),
+    [],
+    message.email,
   );
 }

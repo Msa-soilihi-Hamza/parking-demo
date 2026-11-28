@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  contactSchema,
   advancePickupSchema,
   bookingDetailsSchema,
   fieldErrorsOf,
@@ -175,5 +176,25 @@ describe("other inputs", () => {
     data.set("name", "Sarah");
     data.set("file", new Blob(["x"]));
     expect(formValues(data)).toEqual({ name: "Sarah" });
+  });
+});
+
+describe("contactSchema", () => {
+  const valid = { name: "Sarah M.", email: " sarah@example.com ", message: "Quelle est l'adresse du parking d'Orly ?" };
+
+  it("accepts a message and trims the e-mail", () => {
+    const parsed = contactSchema.safeParse(valid);
+    expect(parsed.success && parsed.data.email).toBe("sarah@example.com");
+  });
+
+  it("refuses a missing name, a bad e-mail, a too short message", () => {
+    expect(contactSchema.safeParse({ ...valid, name: " " }).success).toBe(false);
+    expect(contactSchema.safeParse({ ...valid, email: "sarah" }).success).toBe(false);
+    expect(contactSchema.safeParse({ ...valid, message: "Bonjour" }).success).toBe(false);
+  });
+
+  it("keeps line breaks but refuses hidden characters", () => {
+    expect(contactSchema.safeParse({ ...valid, message: "Bonjour,\nune question sur la navette." }).success).toBe(true);
+    expect(contactSchema.safeParse({ ...valid, message: "Bonjour‮une question cachée" }).success).toBe(false);
   });
 });

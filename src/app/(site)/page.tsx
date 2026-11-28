@@ -5,6 +5,8 @@ import {
   ChevronRightIcon,
   LockKeyholeIcon,
   LuggageIcon,
+  MapPinIcon,
+  NavigationIcon,
   PhoneIcon,
   PlaneIcon,
   ShieldCheckIcon,
@@ -19,6 +21,7 @@ import { cache, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import StatsCounter from "@/components/ui/stats-counter";
+import { ContactSection } from "@/components/contact-section";
 import { PriceSimulator } from "@/components/price-simulator";
 import { ProcessSteps } from "@/components/process-steps";
 import { SUPPORT_PHONE, SUPPORT_PHONE_HREF } from "@/lib/contact";
@@ -285,6 +288,18 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Where the two car parks are */}
+      <section id="acces" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-24 sm:px-6">
+        <Suspense fallback={<Skeleton className="h-[34rem] w-full rounded-3xl" />}>
+          <Locations />
+        </Suspense>
+      </section>
+
+      {/* Questions and a message to the team */}
+      <section id="contact" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-24 sm:px-6">
+        <ContactSection highlight={highlight} />
+      </section>
+
       {/* Final call to action */}
       <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
         <div className="flex flex-col items-start justify-between gap-8 rounded-[2rem] bg-neutral-950 px-8 py-14 text-white sm:px-12 md:flex-row md:items-center dark:bg-card dark:ring-1 dark:ring-border dark:ring-inset">
@@ -510,6 +525,77 @@ async function KeyNumbers() {
         </div>
       </div>
     </div>
+  );
+}
+
+async function Locations() {
+  const { parkings } = await getLandingData();
+
+  return (
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h2 className="max-w-2xl text-3xl font-extrabold leading-[1.2] tracking-[-0.035em] sm:text-4xl">
+          Nos deux parkings, <span className={highlight}>tout près des aéroports.</span>
+        </h2>
+        <p className="max-w-sm text-sm text-muted-foreground">
+          Un parking à côté d&apos;Orly, un autre à côté de Roissy-CDG. La navette fait le trajet jusqu&apos;à votre
+          terminal, avec vos bagages.
+        </p>
+      </div>
+
+      <div className="mt-10 grid gap-4 md:grid-cols-2">
+        {parkings.map((p) => {
+          const code = AIRPORT_CODES[p.slug];
+          return (
+            <article key={p.slug} className="flex flex-col overflow-hidden rounded-3xl border bg-card">
+              <div className="flex flex-1 flex-col gap-5 p-6">
+                <div>
+                  {code && (
+                    <span className="inline-flex rounded-full bg-primary/10 px-2.5 py-1 font-mono text-xs font-semibold text-primary dark:bg-primary/20 dark:text-red-300">
+                      {code.code}
+                    </span>
+                  )}
+                  <h3 className="mt-3 text-2xl font-extrabold tracking-[-0.03em]">{p.name}</h3>
+                  <p className="mt-1 flex items-start gap-2 text-sm text-muted-foreground">
+                    <MapPinIcon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                    {p.address} · aéroport {p.airport}
+                  </p>
+                </div>
+                <dl className="grid gap-2 border-t pt-4 text-sm">
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-muted-foreground">Terminaux desservis</dt>
+                    <dd className="text-right font-semibold">{p.terminals.join(", ")}</dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-muted-foreground">Prix</dt>
+                    <dd className="font-semibold tabular-nums">Dès {formatEuros(p.dailyRateCents)} / jour</dd>
+                  </div>
+                </dl>
+                <div className="mt-auto flex flex-wrap gap-3">
+                  {/* Directions to the address, in Google Maps (a new tab; the app on phones). */}
+                  <Button
+                    className="h-11 rounded-full px-5 font-semibold"
+                    render={
+                      <a
+                        href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.address)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      />
+                    }
+                    nativeButton={false}
+                  >
+                    <NavigationIcon data-icon="inline-start" /> Y aller
+                  </Button>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <p className="mt-3 text-xs text-muted-foreground">
+        Adresses fictives : marque fictive, projet de démonstration.
+      </p>
+    </>
   );
 }
 

@@ -150,6 +150,21 @@ export const bookingDetailsSchema = z.object({
     }),
 });
 
+export const CONTACT_MESSAGE_MAX_LENGTH = 2000;
+
+/** The landing page's contact form. */
+export const contactSchema = z.object({
+  name: singleLine(80).min(2, "Indiquez votre nom."),
+  email: z.string().trim().pipe(email),
+  message: z
+    .string()
+    .normalize("NFC")
+    .trim()
+    .min(10, "Écrivez votre question en quelques mots.")
+    .max(CONTACT_MESSAGE_MAX_LENGTH, tooLong(CONTACT_MESSAGE_MAX_LENGTH))
+    .refine((v) => !HIDDEN_CHARS_MULTILINE.test(v), "Caractères non autorisés."),
+});
+
 export const retryPaymentSchema = z.object({ bookingId: z.uuid("Réservation introuvable.") });
 
 export const bagsReadySchema = z.object({
