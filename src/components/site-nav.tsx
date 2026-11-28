@@ -1,61 +1,61 @@
 "use client";
 
-import { MenuIcon, XIcon } from "lucide-react";
-import Link from "next/link";
-import { ThemeRadioItems } from "@/components/theme-toggle";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { CalendarCheckIcon, HouseIcon, MoonIcon, SunIcon, UserRoundIcon } from "lucide-react";
+import { useTheme } from "next-themes";
+import { DockItem, DockSeparator, GlassDock } from "@/components/ui/glass-dock";
 
-// The landing page's sections, reachable from every public page.
-const LINKS = [
-  { href: "/#tarifs", label: "Tarifs" },
-  { href: "/#securite", label: "Sécurité" },
-  { href: "/#avis", label: "Avis" },
-  { href: "/#fonctionnement", label: "Fonctionnement" },
-];
+/**
+ * The public pages' navigation: one glass dock with the logo, home, booking,
+ * the account and the light / dark switch.
+ */
+export function SiteDock({ accountHref }: { accountHref: string }) {
+  const { resolvedTheme, setTheme } = useTheme();
 
-/** Computers: the links in the bar. */
-export function SiteNavLinks() {
   return (
-    <nav aria-label="Principale" className="hidden items-center gap-0.5 md:flex">
-      {LINKS.map((link) => (
-        <Link
-          key={link.href}
-          href={link.href}
-          className="rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+    <GlassDock aria-label="Principale">
+      <DockItem index={0} label="Escale, accueil" href="/">
+        <svg
+          viewBox="0 0 256 256"
+          fill="currentColor"
+          className="!size-7 rounded-lg bg-primary text-primary-foreground shadow-sm shadow-primary/30"
+          aria-hidden
         >
-          {link.label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
+          <rect x="64" y="48" width="32" height="160" rx="10" />
+          <rect x="64" y="48" width="128" height="32" rx="10" />
+          <rect x="64" y="176" width="128" height="32" rx="10" />
+          <circle cx="146" cy="128" r="27" />
+        </svg>
+      </DockItem>
 
-/** Phones: the same links and the theme, behind one menu button. */
-export function SiteMobileMenu() {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={<Button variant="ghost" size="icon-sm" className="md:hidden" aria-label="Menu" />}
+      <DockSeparator />
+
+      <DockItem index={1} label="Accueil" href="/">
+        <HouseIcon />
+      </DockItem>
+      <DockItem
+        index={2}
+        label="Réserver"
+        href="/reserver"
+        text="Réserver"
+        className="bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground dark:text-primary-foreground dark:hover:text-primary-foreground"
       >
-        <MenuIcon className="group-data-popup-open/button:hidden" />
-        <XIcon className="hidden group-data-popup-open/button:block" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={10} className="w-60">
-        {LINKS.map((link) => (
-          <DropdownMenuItem key={link.href} render={<Link href={link.href} />} className="py-2.5 text-[15px]">
-            {link.label}
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuSeparator />
-        <ThemeRadioItems />
-      </DropdownMenuContent>
-    </DropdownMenu>
+        <CalendarCheckIcon />
+      </DockItem>
+      <DockItem index={3} label="Mon compte" href={accountHref}>
+        <UserRoundIcon />
+      </DockItem>
+
+      <DockSeparator />
+
+      <DockItem
+        index={4}
+        label="Mode clair ou sombre"
+        onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      >
+        {/* Chosen by CSS, so the server HTML is right before React knows the theme. */}
+        <SunIcon className="dark:hidden" />
+        <MoonIcon className="hidden dark:block" />
+      </DockItem>
+    </GlassDock>
   );
 }

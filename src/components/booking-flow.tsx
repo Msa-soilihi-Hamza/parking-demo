@@ -43,6 +43,8 @@ type Props = {
   /** The signed-in customer, or null: booking requires an account. */
   customer: { name: string; email: string } | null;
   googleEnabled: boolean;
+  /** The current offer, suggested under the button until its code is applied. */
+  offer?: { code: string; label: string; month: string | null } | null;
 };
 
 const UNKNOWN_TERMINAL = "inconnu";
@@ -60,6 +62,7 @@ export function BookingFlow({
   defaultPromo,
   customer,
   googleEnabled,
+  offer,
 }: Props) {
   const router = useRouter();
   const signInRef = useRef<HTMLDivElement>(null);
@@ -392,6 +395,37 @@ export function BookingFlow({
             >
               Continuer
             </Button>
+          )}
+          {offer && !details.retryBookingId && appliedPromo !== offer.code && (
+            <div className="relative overflow-hidden rounded-2xl bg-neutral-950 p-4 text-white dark:ring-1 dark:ring-white/10">
+              <div
+                className="absolute -top-6 -right-6 size-24 bg-[radial-gradient(var(--primary)_1.5px,transparent_1.5px)] bg-size-[10px_10px] opacity-70"
+                aria-hidden
+              />
+              <p className="relative flex items-center gap-1.5 text-xs font-medium text-white/60">
+                <TicketPercentIcon className="size-3.5 text-red-400" />
+                {offer.month ? `Offre de ${offer.month}` : "Offre du moment"}
+              </p>
+              <p className="relative mt-2 text-sm text-white/80">
+                <span className="mr-1 text-3xl font-extrabold tracking-[-0.04em] text-red-400">{offer.label}</span>
+                sur votre séjour
+              </p>
+              <div className="relative mt-3 flex items-center gap-2">
+                <span className="flex-1 rounded-lg border border-dashed border-white/25 px-2.5 py-1.5 text-center font-mono text-sm font-semibold tracking-widest">
+                  {offer.code}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPromoInput(offer.code);
+                    setAppliedPromo(offer.code);
+                  }}
+                  className="h-9 rounded-lg bg-white px-3.5 text-sm font-semibold text-neutral-950 transition-colors hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:outline-none"
+                >
+                  Appliquer
+                </button>
+              </div>
+            </div>
           )}
           <p className="text-xs text-muted-foreground">
             Compte obligatoire (Google ou code par e-mail), puis paiement sécurisé par Stripe (mode test).

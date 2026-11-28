@@ -661,6 +661,12 @@ async function ReviewsSection() {
                 <div className="h-full rounded-full bg-primary" style={{ width: `${satisfied}%` }} />
               </div>
             </div>
+            <Link
+              href="/reserver"
+              className="relative mt-8 flex h-12 items-center justify-center gap-2 rounded-full bg-white text-sm font-semibold text-neutral-950 transition-colors hover:bg-white/90"
+            >
+              Réserver comme eux <ArrowRightIcon className="size-4" />
+            </Link>
           </div>
         )}
 

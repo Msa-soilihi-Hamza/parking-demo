@@ -1,40 +1,24 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { AccountLink, SignInLink } from "@/components/account-link";
-import { BrandLogo } from "@/components/brand-logo";
-import { PromoBanner } from "@/components/promo-banner";
-import { SiteMobileMenu, SiteNavLinks } from "@/components/site-nav";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { Button } from "@/components/ui/button";
+import { AccountDock } from "@/components/account-link";
+import { SiteDock } from "@/components/site-nav";
 import { SUPPORT_PHONE, SUPPORT_PHONE_HREF } from "@/lib/contact";
 
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <Suspense fallback={null}>
-        <PromoBanner />
-      </Suspense>
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/75 backdrop-blur-lg">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
-          <Link href="/" aria-label="Escale, accueil" className="rounded-lg">
-            <BrandLogo />
-          </Link>
-          <SiteNavLinks />
-          <div className="ml-auto flex items-center gap-1">
-            <ThemeToggle className="hidden md:inline-flex" />
-            {/* One sign-in for customers and the team; the team reaches its spaces from there. */}
-            <Suspense fallback={<SignInLink />}>
-              <AccountLink />
-            </Suspense>
-            <Button size="sm" className="ml-1 px-4" render={<Link href="/reserver" />} nativeButton={false}>
-              Réserver
-            </Button>
-            <SiteMobileMenu />
-          </div>
+      {/* The navigation: a glass dock floating at the top of every public page, at the
+          bottom of the screen on phones (in reach of the thumb, above the home bar). */}
+      <header className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:sticky md:top-0 md:bottom-auto md:pt-3 md:pb-0">
+        <div className="pointer-events-auto">
+          <Suspense fallback={<SiteDock accountHref="/connexion" />}>
+            <AccountDock />
+          </Suspense>
         </div>
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="border-t">
+      {/* pb: room for the dock at the bottom of phone screens */}
+      <footer className="border-t pb-20 md:pb-0">
         <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:justify-between sm:px-6">
           <span>
             Escale · Orly &amp; Roissy-CDG · Assistance 24h/24 :{" "}

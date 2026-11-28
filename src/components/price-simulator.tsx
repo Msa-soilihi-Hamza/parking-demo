@@ -4,6 +4,7 @@ import { ArrowRightIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { formatEuros, PRICE_TIERS, quote } from "@/lib/pricing";
+import { parisDay } from "@/lib/time";
 
 export type SimulatorParking = { slug: string; code: string; label: string; dailyRateCents: number };
 
@@ -14,6 +15,16 @@ const DAY_MS = 24 * 3600_000;
 const REFERENCE_START = new Date("2026-01-05T08:00:00Z");
 
 const percent = (days: number) => ((days - 1) / (MAX_DAYS - 1)) * 100;
+
+/** The booking form, opened on this parking for this stay: from tomorrow 08:00 (Paris), `days` days. */
+function stayHref(slug: string, days: number) {
+  const [y, m, d] = parisDay(new Date()).split("-").map(Number);
+  const at8 = (offset: number) => {
+    const day = new Date(Date.UTC(y, m - 1, d + offset));
+    return `${day.toISOString().slice(0, 10)}T08:00`;
+  };
+  return `/reserver?parking=${slug}&dropoffAt=${at8(1)}&returnAt=${at8(1 + days)}`;
+}
 
 /**
  * The landing page's price board, styled as a dashboard card: the stay length is a
@@ -98,14 +109,14 @@ export function PriceSimulator({ parkings }: { parkings: SimulatorParking[] }) {
                 {formatEuros(price.totalCents)}
               </p>
               <p className="mt-2 text-sm text-white/55 tabular-nums">
-                soit {formatEuros(Math.round(price.totalCents / days))} par jour ·{" "}
-                <Link
-                  href={`/reserver?parking=${p.slug}`}
-                  className="inline-flex items-center gap-1 font-medium text-white underline-offset-4 hover:underline"
-                >
-                  Réserver <ArrowRightIcon className="size-3.5" />
-                </Link>
+                soit {formatEuros(Math.round(price.totalCents / days))} par jour
               </p>
+              <Link
+                href={stayHref(p.slug, days)}
+                className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-colors hover:bg-primary/90"
+              >
+                Réserver {days} jour{days > 1 ? "s" : ""} à {p.label} <ArrowRightIcon className="size-4" />
+              </Link>
             </div>
           );
         })}

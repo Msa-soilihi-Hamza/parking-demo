@@ -4,10 +4,13 @@ import { Suspense } from "react";
 import { BookingFlow } from "@/components/booking-flow";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
-import { normalizePromoCode } from "@/lib/promo";
+import { BANNER_PROMO_CODE, normalizePromoCode } from "@/lib/promo";
 import { dateToParisLocal, parisDay, parisDayBounds, parisLocalToDate } from "@/lib/time";
 import { auth, googleEnabled } from "@/server/auth";
 import { listParkings } from "@/server/bookings";
+import { getPublicOffer } from "@/server/promo-codes";
+
+const monthName = new Intl.DateTimeFormat("fr-FR", { month: "long", timeZone: "Europe/Paris" });
 
 export const metadata = { title: "Réserver · Escale Parking" };
 
@@ -30,10 +33,12 @@ export default function BookPage(props: PageProps<"/reserver">) {
 
 async function Booking({ searchParams }: Pick<PageProps<"/reserver">, "searchParams">) {
   await connection();
-  const [params, parkings, session] = await Promise.all([
+  const [params, parkings, session, offer] = await Promise.all([
     searchParams,
     listParkings(),
     auth.api.getSession({ headers: await headers() }),
+    // The current offer, suggested under the pay button while the code works.
+    getPublicOffer(BANNER_PROMO_CODE),
   ]);
   const { paiement } = params;
 
@@ -70,6 +75,14 @@ async function Booking({ searchParams }: Pick<PageProps<"/reserver">, "searchPar
         defaultPromo={typeof params.promo === "string" ? (normalizePromoCode(params.promo) ?? "") : ""}
         customer={session ? { name: session.user.name, email: session.user.email } : null}
         googleEnabled={googleEnabled}
+        offer={
+          offer && {
+            code: offer.code,
+            label: offer.label,
+            // validUntil is the end of the last day (midnight): its month is the one before.
+            month: offer.validUntil ? monthName.format(new Date(offer.validUntil.getTime() - 1)) : null,
+          }
+        }
       />
     </div>
   );

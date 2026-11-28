@@ -2,13 +2,14 @@
 
 import { ArrowRightIcon, CalendarDaysIcon, LuggageIcon, MapPinIcon } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import heroParking from "../../public/images/hero-parking.jpg";
 
 /**
  * The landing page's "how it works": the steps listed on the left, the car park framed
  * in the middle with what the customer sees at that step, the step's words on the right.
- * Steps change on click; they also turn on their own until the visitor picks one.
+ * A red bar fills under the current step, then the next one shows; a click picks a step.
  */
 
 const STEPS = [
@@ -38,22 +39,32 @@ const STEPS = [
   },
 ];
 
-const AUTO_MS = 6000;
+const STEP_MS = 6000;
 
 export function ProcessSteps() {
   const [active, setActive] = useState(0);
-  const [picked, setPicked] = useState(false);
-
-  useEffect(() => {
-    if (picked || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => setActive((i) => (i + 1) % STEPS.length), AUTO_MS);
-    return () => window.clearInterval(id);
-  }, [picked]);
-
+  const [run, setRun] = useState(0);
+  const bar = useRef<HTMLSpanElement>(null);
   const step = STEPS[active];
+
+  // The red bar under the current step is the timer: it fills, then the next step shows.
+  // A click shows that step and the bar starts again from there. Nothing turns on its own
+  // when the visitor reduces motion.
+  useEffect(() => {
+    const el = bar.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const fill = el.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], {
+      duration: STEP_MS,
+      easing: "linear",
+      fill: "forwards",
+    });
+    fill.onfinish = () => setActive((i) => (i + 1) % STEPS.length);
+    return () => fill.cancel();
+  }, [active, run]);
+
   const pick = (i: number) => {
     setActive(i);
-    setPicked(true);
+    setRun((r) => r + 1);
   };
 
   return (
@@ -69,10 +80,18 @@ export function ProcessSteps() {
             aria-selected={i === active}
             aria-controls="step-panel"
             onClick={() => pick(i)}
-            className={`flex shrink-0 items-center justify-between gap-4 rounded-full px-4 py-2 text-sm font-medium transition-colors lg:rounded-none lg:border-b lg:border-white/10 lg:px-1 lg:py-3 ${
+            className={`relative flex shrink-0 items-center justify-between gap-4 overflow-hidden rounded-full px-4 py-2 text-sm font-medium transition-colors lg:rounded-none lg:border-b lg:border-white/10 lg:px-1 lg:py-3 ${
               i === active ? "bg-white/10 text-white lg:bg-transparent" : "text-white/45 hover:text-white/80"
             }`}
           >
+            {i === active && (
+              <span
+                ref={bar}
+                className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-primary motion-reduce:hidden"
+                style={{ transform: "scaleX(0)" }}
+                aria-hidden
+              />
+            )}
             {s.title}
             <span
               className={`hidden size-1.5 rounded-full lg:block ${i === active ? "bg-primary" : "bg-white/20"}`}
@@ -111,7 +130,15 @@ export function ProcessSteps() {
           <p className="text-sm text-white/45 tabular-nums">{String(active + 1).padStart(2, "0")}</p>
           <h3 className="mt-2 text-xl leading-tight font-extrabold tracking-[-0.03em] sm:text-2xl">{step.heading}</h3>
         </div>
-        <p className="mt-3 text-sm leading-relaxed text-white/70 lg:mt-0">{step.text}</p>
+        <div className="mt-3 lg:mt-0">
+          <p className="text-sm leading-relaxed text-white/70">{step.text}</p>
+          <Link
+            href="/reserver"
+            className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Réserver ma place <ArrowRightIcon className="size-4" />
+          </Link>
+        </div>
       </div>
     </div>
   );
