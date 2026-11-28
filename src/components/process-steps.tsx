@@ -16,14 +16,14 @@ const STEPS = [
   {
     title: "Réservez",
     heading: "Choisissez vos dates",
-    text: "Votre parking, vos jours de départ et de retour : le prix total s'affiche avant le paiement, navette comprise.",
+    text: "Votre parking, vos jours de départ et de retour : le prix total s'affiche avant le paiement. La réduction selon la durée s'applique toute seule.",
     pill: "Navette aller-retour comprise",
   },
   {
     title: "Déposez",
-    heading: "Garez-vous, on s'occupe du reste",
-    text: "À l'accueil, on scanne votre QR code et on note votre place. La navette vous dépose ensuite au terminal.",
-    pill: "La navette vous dépose au terminal",
+    heading: "Garez-vous, on prend vos bagages",
+    text: "À l'accueil, on scanne votre QR code et on note votre place. Le chauffeur charge vos bagages, vous dépose devant votre terminal et vous aide à les décharger.",
+    pill: "Aide aux bagages au départ",
   },
   {
     title: "Voyagez",
@@ -33,9 +33,9 @@ const STEPS = [
   },
   {
     title: "Rentrez",
-    heading: "Un bouton, la navette arrive",
-    text: "Bagages en main, appuyez sur « J'ai mes bagages » : l'équipe reçoit votre terminal et vous suivez la navette en direct.",
-    pill: "Vous suivez la navette en direct",
+    heading: "La navette vient vous chercher",
+    text: "Bagages en main, appuyez sur « J'ai mes bagages ». La navette vient au terminal, le chauffeur charge vos bagages et vous ramène à votre voiture.",
+    pill: "Aide aux bagages au retour",
   },
 ];
 

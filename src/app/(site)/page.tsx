@@ -1,12 +1,12 @@
 import {
   ArrowRightIcon,
-  BusFrontIcon,
   CameraIcon,
   CheckIcon,
   ChevronRightIcon,
   LockKeyholeIcon,
   LuggageIcon,
   PhoneIcon,
+  PlaneIcon,
   ShieldCheckIcon,
   StarIcon,
   UserRoundCheckIcon,
@@ -21,9 +21,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import StatsCounter from "@/components/ui/stats-counter";
 import { PriceSimulator } from "@/components/price-simulator";
 import { ProcessSteps } from "@/components/process-steps";
-import { AIRPORT_RATES_NOTE, CDG_ECO_PUBLIC_RATES } from "@/lib/airport-rates";
 import { SUPPORT_PHONE, SUPPORT_PHONE_HREF } from "@/lib/contact";
-import { formatEuros, PRICE_TIERS, quote } from "@/lib/pricing";
+import { formatEuros, PRICE_TIERS } from "@/lib/pricing";
 import { BANNER_PROMO_CODE } from "@/lib/promo";
 import { listParkings } from "@/server/bookings";
 import { getPublicOffer } from "@/server/promo-codes";
@@ -95,20 +94,7 @@ const MIN_REAL_REVIEWS = 3;
 type LandingReview = { id: string; stars: number; text: string; name: string; trip: string };
 
 const monthYear = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "Europe/Paris" });
-/** "127 €" in a headline, cents only when there are some. */
-const headlineEuros = (cents: number) =>
-  cents % 100 === 0
-    ? new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(cents / 100)
-    : formatEuros(cents);
 const oneDecimal = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-
-// A fixed reference week, only to price whole days (no time change inside).
-const REFERENCE_START = new Date("2026-01-05T08:00:00Z");
-const afterDays = (n: number) => new Date(REFERENCE_START.getTime() + n * 24 * 3600_000);
-const stayCents = (dailyRateCents: number, days: number) => {
-  const q = quote(dailyRateCents, REFERENCE_START, afterDays(days));
-  return q.ok ? q.totalCents : null;
-};
 
 // One set of queries per request, shared by every section of the page.
 const getLandingData = cache(async () => {
@@ -120,17 +106,6 @@ const getLandingData = cache(async () => {
     // The banner's code, applied by the quote card while it works.
     getPublicOffer(BANNER_PROMO_CODE),
   ]);
-
-  // Our price against the airport's own Éco car parks at Roissy, same durations.
-  const cdg = parkings.find((p) => p.slug === "cdg");
-  const comparison = cdg
-    ? CDG_ECO_PUBLIC_RATES.flatMap(({ days, cents }) => {
-        const ours = stayCents(cdg.dailyRateCents, days);
-        return ours === null ? [] : [{ days, ours, airport: cents }];
-      })
-    : [];
-  // The headline only says "twice" while it is true for every duration shown.
-  const twice = comparison.length > 0 && comparison.every((row) => row.airport >= 2 * row.ours);
 
   const real = published.length >= MIN_REAL_REVIEWS;
   const reviews: LandingReview[] = real
@@ -147,7 +122,7 @@ const getLandingData = cache(async () => {
     (min, p) => (!min || p.dailyRateCents < min.dailyRateCents ? p : min),
     null,
   );
-  return { parkings, comparison, twice, offer, stats, real, reviews, cheapest };
+  return { parkings, offer, stats, real, reviews, cheapest };
 });
 
 export default function LandingPage() {
@@ -168,7 +143,7 @@ export default function LandingPage() {
         </Suspense>
       </section>
 
-      {/* Prices against the airport's car parks */}
+      {/* Prices: the stay-length tiers, then the simulator */}
       <section id="tarifs" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6">
         <Suspense fallback={<Skeleton className="h-96 w-full rounded-3xl" />}>
           <Prices />
@@ -234,8 +209,8 @@ export default function LandingPage() {
 
       {/* Process */}
       <section id="fonctionnement" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-24 sm:px-6">
-        <h2 className="max-w-xl text-3xl font-extrabold leading-[1.2] tracking-[-0.035em] sm:text-4xl">
-          Du parking au terminal, <span className={highlight}>et retour.</span>
+        <h2 className="max-w-3xl text-3xl font-extrabold leading-[1.2] tracking-[-0.035em] sm:text-4xl">
+          Comment ça marche, <span className={highlight}>en 4 étapes.</span>
         </h2>
         <ProcessSteps />
       </section>
@@ -253,7 +228,8 @@ export default function LandingPage() {
               <span className="rounded-lg bg-white box-decoration-clone px-2 pb-1 text-primary">La navette arrive.</span>
             </h2>
             <p className="mt-5 max-w-sm text-lg leading-relaxed text-white/85">
-              Bagages en main, un appui : la navette part vers votre terminal et vous la suivez en direct.
+              Bagages en main, un appui : la navette vient vous chercher au terminal, le chauffeur charge vos
+              bagages et vous ramène à votre voiture.
             </p>
           </div>
 
@@ -314,7 +290,9 @@ export default function LandingPage() {
         <div className="flex flex-col items-start justify-between gap-8 rounded-[2rem] bg-neutral-950 px-8 py-14 text-white sm:px-12 md:flex-row md:items-center dark:bg-card dark:ring-1 dark:ring-border dark:ring-inset">
           <div>
             <h2 className="text-5xl font-extrabold tracking-[-0.035em] sm:text-6xl">Bon voyage.</h2>
-            <p className="mt-3 text-white/70">Navette aller-retour comprise, voiture surveillée jour et nuit.</p>
+            <p className="mt-3 text-white/70">
+              Un parking près de l&apos;aéroport, la navette avec vos bagages, une voiture surveillée jour et nuit.
+            </p>
           </div>
           <Button
             size="lg"
@@ -338,30 +316,31 @@ export default function LandingPage() {
 }
 
 async function Hero() {
-  const { comparison, twice, offer, stats } = await getLandingData();
-  const longest = comparison.at(-1);
+  const { offer, stats, cheapest } = await getLandingData();
 
   return (
-    <div className="mx-auto grid max-w-6xl items-center gap-16 px-4 pt-14 pb-20 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-20">
+    <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-20 sm:px-6 lg:min-h-[calc(100svh-6rem)] lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-10">
       <div className={heroFont.className}>
-        <p className="text-sm font-semibold tracking-tight text-muted-foreground">Parking Orly &amp; Roissy-CDG</p>
-        <h1 className="mt-5 text-4xl leading-[1.22] font-extrabold tracking-[-0.035em] sm:text-5xl xl:text-6xl">
-          {twice ? "Deux fois moins cher" : "Moins cher"} qu&apos;au{" "}
+        <p className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1.5 text-sm font-semibold tracking-tight text-primary dark:border-primary/40 dark:bg-primary/20 dark:text-red-300">
+          <PlaneIcon className="size-4" aria-hidden />
+          Parking Orly &amp; Roissy-CDG
+        </p>
+        <h1 className="mt-5 text-4xl leading-[1.22] font-extrabold tracking-[-0.035em] sm:text-5xl">
+          Garez-vous près de l&apos;aéroport.{" "}
           {/* One highlight, in the buttons' red; box-decoration-clone pads every wrapped line. */}
           <span className="rounded-lg bg-primary box-decoration-clone px-2 pb-1.5 text-primary-foreground">
-            parking de l&apos;aéroport.
+            La navette vous dépose au terminal.
           </span>
         </h1>
         <p className="mt-6 text-lg leading-relaxed font-medium tracking-[-0.01em] text-muted-foreground">
-          {longest ? (
+          Le chauffeur vous aide à décharger vos bagages devant le terminal. Au retour, il vient vous chercher et
+          les recharge avec vous.
+          {cheapest && (
             <>
-              {longest.days} jours à Roissy-CDG vous coûtent{" "}
-              <span className="font-medium text-foreground">{formatEuros(longest.ours)}</span> chez nous, contre{" "}
-              {formatEuros(longest.airport)} au parking Éco de l&apos;aéroport. La navette aller-retour est comprise
-              dans notre prix.
+              {" "}
+              Dès <span className="font-semibold text-foreground">{formatEuros(cheapest.dailyRateCents)}</span> les
+              24 h, navette comprise.
             </>
-          ) : (
-            "Parking à Orly et Roissy-CDG. La navette aller-retour est comprise dans le prix."
           )}
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -376,7 +355,7 @@ async function Hero() {
         </div>
         <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm">
           <li className="flex items-center gap-2">
-            <BusFrontIcon className="size-4 text-primary" /> Navette aller-retour comprise
+            <LuggageIcon className="size-4 text-primary" /> Aide aux bagages, aller et retour
           </li>
           <li className="flex items-center gap-2">
             <ShieldCheckIcon className="size-4 text-primary" /> Surveillé 24h/24
@@ -418,7 +397,7 @@ function HeroVisual() {
 
 function HeroSkeleton() {
   return (
-    <div className="mx-auto grid max-w-6xl items-center gap-16 px-4 pt-14 pb-20 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-20">
+    <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-20 sm:px-6 lg:min-h-[calc(100svh-6rem)] lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-10">
       <div className="space-y-6">
         <Skeleton className="h-5 w-48" />
         <Skeleton className="h-[28rem] w-full rounded-[2rem]" />
@@ -448,10 +427,11 @@ async function KeyNumbers() {
       <div className="flex flex-col justify-between gap-10">
         <div>
           <h2 className="max-w-md text-3xl font-extrabold leading-[1.2] tracking-[-0.035em] sm:text-4xl">
-            Le bon prix, <span className={highlight}>jour et nuit.</span>
+            Un petit prix, <span className={highlight}>tout compris.</span>
           </h2>
           <p className="mt-5 max-w-sm leading-relaxed text-white/55">
-            Navette aller-retour comprise, équipe sur place, et un prix par jour qui baisse avec la durée du séjour.
+            La place, la navette jusqu&apos;au terminal, l&apos;aide pour les bagages et la surveillance du parking :
+            tout est dans le prix par jour, qui baisse avec la durée du séjour.
           </p>
         </div>
         {stats.average !== null && (
@@ -474,7 +454,8 @@ async function KeyNumbers() {
             <span className="font-bold text-red-400">
               {cheapest ? `${formatEuros(cheapest.dailyRateCents)} les 24 h` : "Navette comprise"}
             </span>
-            {place && ` à ${place}`}, puis <span className="font-bold whitespace-nowrap text-red-400">-40 %</span> dès le 8e jour
+            {place && ` à ${place}`}, puis <span className="font-bold whitespace-nowrap text-red-400">-20 %</span> dès le 4e
+            jour et <span className="font-bold whitespace-nowrap text-red-400">-40 %</span> dès le 8e
           </p>
           <p className="mt-6 flex items-baseline gap-1 text-6xl font-semibold tracking-[-0.05em] tabular-nums">
             {cheapest ? (
@@ -533,64 +514,57 @@ async function KeyNumbers() {
 }
 
 async function Prices() {
-  const { parkings, comparison } = await getLandingData();
-  const longest = comparison.at(-1);
+  const { parkings } = await getLandingData();
 
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 className="max-w-2xl text-3xl font-extrabold leading-[1.2] tracking-[-0.035em] sm:text-4xl">
-          {longest ? (
-            <>
-              <span className={highlight}>{headlineEuros(longest.airport - longest.ours)} de moins</span> sur {longest.days} jours à
-              Roissy.
-            </>
-          ) : (
-            <>
-              Des prix <span className={highlight}>qui ne décollent pas.</span>
-            </>
-          )}
+          Plus vous partez longtemps, <span className={highlight}>moins le jour coûte.</span>
         </h2>
         <p className="max-w-sm text-sm text-muted-foreground">
-          Le même séjour, au parking Éco de l&apos;aéroport et chez nous. Notre prix comprend la navette aller-retour.
+          La réduction s&apos;applique toute seule selon la durée du séjour. La navette et l&apos;aide aux bagages sont
+          comprises dans chaque prix.
         </p>
       </div>
 
-      {comparison.length > 0 && (
-        <div className="mt-10 overflow-hidden rounded-3xl border">
-          <table className="w-full text-left text-sm sm:text-base">
-            <thead className="bg-muted/60 text-xs text-muted-foreground sm:text-sm">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-normal sm:px-6">
-                  Séjour à Roissy-CDG
-                </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium text-foreground sm:px-6">
-                  Escale Parking
-                </th>
-                <th scope="col" className="px-4 py-3 text-right font-normal sm:px-6">
-                  Parking de l&apos;aéroport
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {comparison.map((row) => (
-                <tr key={row.days}>
-                  <th scope="row" className="px-4 py-4 font-normal sm:px-6">
-                    {row.days === 1 ? "24 heures" : `${row.days} jours`}
-                  </th>
-                  <td className="px-4 py-4 text-right text-lg font-semibold tabular-nums sm:px-6">
-                    {formatEuros(row.ours)}
-                  </td>
-                  <td className="px-4 py-4 text-right text-muted-foreground tabular-nums sm:px-6">
-                    <span className="line-through decoration-primary/60">{formatEuros(row.airport)}</span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      <p className="mt-3 text-xs text-muted-foreground">{AIRPORT_RATES_NOTE}</p>
+      {/* The stay-length tiers, with each parking's price per day */}
+      <ol className="mt-10 grid gap-3 sm:grid-cols-3 sm:gap-4">
+        {PRICE_TIERS.map((tier, i) => {
+          const last = i === PRICE_TIERS.length - 1;
+          return (
+            <li
+              key={tier.fromDay}
+              className={`flex flex-col justify-between gap-8 rounded-3xl p-6 ${
+                last ? "bg-primary text-primary-foreground" : "border bg-card"
+              }`}
+            >
+              <div>
+                <p className={`text-sm font-semibold ${last ? "text-white/75" : "text-muted-foreground"}`}>
+                  {tier.toDay === Infinity
+                    ? `Dès le ${tier.fromDay}e jour`
+                    : `Du ${tier.fromDay}${tier.fromDay === 1 ? "er" : "e"} au ${tier.toDay}e jour`}
+                </p>
+                <p className="mt-2 text-5xl font-extrabold tracking-[-0.05em] tabular-nums">
+                  {tier.discount ? `-${tier.discount * 100} %` : "Prix de base"}
+                </p>
+              </div>
+              <dl className={`space-y-1.5 border-t pt-4 text-sm ${last ? "border-white/20" : ""}`}>
+                {parkings.map((p) => (
+                  <div key={p.slug} className="flex justify-between gap-4">
+                    <dt className={last ? "text-white/75" : "text-muted-foreground"}>
+                      {AIRPORT_CODES[p.slug]?.label ?? p.name}
+                    </dt>
+                    <dd className="font-semibold tabular-nums">
+                      {formatEuros(Math.round(p.dailyRateCents * (1 - tier.discount)))} / jour
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </li>
+          );
+        })}
+      </ol>
 
       <h3 className="mt-16 text-xl font-bold tracking-tight">Calculez votre prix, aux deux aéroports</h3>
       <PriceSimulator
