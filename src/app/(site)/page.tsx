@@ -14,13 +14,13 @@ import {
   UserRoundCheckIcon,
 } from "lucide-react";
 import { Plus_Jakarta_Sans } from "next/font/google";
-import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { cache, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ContactSection } from "@/components/contact-section";
+import { HeroCarousel } from "@/components/hero-carousel";
 import { PriceSimulator } from "@/components/price-simulator";
 import { ProcessSteps } from "@/components/process-steps";
 import { SUPPORT_PHONE, SUPPORT_PHONE_HREF } from "@/lib/contact";
@@ -29,7 +29,6 @@ import { BANNER_PROMO_CODE } from "@/lib/promo";
 import { listParkings } from "@/server/bookings";
 import { getPublicOffer } from "@/server/promo-codes";
 import { getReviewStats, listPublishedReviews } from "@/server/reviews";
-import heroParking from "../../../public/images/hero-parking.jpg";
 
 // Hero text in a Revolut-like voice: Revolut's Aeonik Pro is a paid typeface, so this is
 // a free (OFL) geometric grotesque close to it.
@@ -387,24 +386,15 @@ async function Hero() {
   );
 }
 
-/** The car park, with a block in the buttons' red offset behind it and a dot pattern for depth. */
+/** The two car parks in a carousel, a dot pattern above for depth. */
 function HeroVisual() {
   return (
     <div className="relative mx-auto w-full max-w-xl lg:mr-0">
-      <div className="absolute inset-0 translate-x-4 translate-y-4 rounded-3xl bg-primary sm:translate-x-6 sm:translate-y-6" aria-hidden />
       <div
         className="absolute -top-6 -left-6 hidden size-32 bg-[radial-gradient(var(--primary)_1.5px,transparent_1.5px)] bg-size-[14px_14px] opacity-60 sm:block"
         aria-hidden
       />
-      <Image
-        src={heroParking}
-        alt="Vue aérienne du parking : allées, places marquées et arbres"
-        sizes="(min-width: 1024px) 576px, 100vw"
-        loading="eager"
-        fetchPriority="high"
-        placeholder="blur"
-        className="relative aspect-[4/3] w-full rounded-3xl object-cover object-center shadow-2xl ring-1 shadow-black/15 ring-black/5"
-      />
+      <HeroCarousel />
     </div>
   );
 }
