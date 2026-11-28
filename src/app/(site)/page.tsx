@@ -20,7 +20,6 @@ import { connection } from "next/server";
 import { cache, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import StatsCounter from "@/components/ui/stats-counter";
 import { ContactSection } from "@/components/contact-section";
 import { PriceSimulator } from "@/components/price-simulator";
 import { ProcessSteps } from "@/components/process-steps";
@@ -452,7 +451,7 @@ async function KeyNumbers() {
         {stats.average !== null && (
           <p className="flex items-center gap-3 text-sm">
             <span className="text-3xl font-extrabold tracking-[-0.04em] tabular-nums">
-              <StatsCounter value={Math.round(stats.average * 10) / 10} decimals={1} />
+              {oneDecimal(stats.average)}
             </span>
             <span>
               <Stars count={Math.round(stats.average)} />
@@ -475,10 +474,10 @@ async function KeyNumbers() {
           <p className="mt-6 flex items-baseline gap-1 text-6xl font-semibold tracking-[-0.05em] tabular-nums">
             {cheapest ? (
               <>
-                <StatsCounter
-                  value={cheapest.dailyRateCents / 100}
-                  decimals={cheapest.dailyRateCents % 100 ? 2 : 0}
-                />
+                {(cheapest.dailyRateCents / 100).toLocaleString("fr-FR", {
+                  minimumFractionDigits: cheapest.dailyRateCents % 100 ? 2 : 0,
+                  maximumFractionDigits: 2,
+                })}
                 <span className="text-3xl text-white/55">€</span>
               </>
             ) : (
@@ -520,7 +519,7 @@ async function KeyNumbers() {
             ))}
           </div>
           <p className="mt-auto pt-8 text-6xl font-semibold tracking-[-0.05em] tabular-nums">
-            <StatsCounter value={24} suffix="/7" />
+            24/7
           </p>
         </div>
       </div>
