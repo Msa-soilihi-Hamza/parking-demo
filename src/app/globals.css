@@ -134,3 +134,14 @@
     @apply font-sans;
   }
 }
+/* The landing page's slide-to-confirm hint: the knob nudges right, then back. */
+@keyframes slide-hint {
+  0%,
+  55%,
+  100% {
+    transform: translateX(0);
+  }
+  75% {
+    transform: translateX(0.75rem);
+  }
+}
