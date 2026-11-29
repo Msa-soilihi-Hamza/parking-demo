@@ -23,7 +23,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Escale Parking — Parking pas cher à Orly et Roissy-CDG, navette comprise",
   description:
-    "Parking près d'Orly et de Roissy-CDG, dès 14 € les 24 h. La navette vous dépose au terminal et vous aide avec vos bagages, à l'aller comme au retour. Voiture surveillée 24h/24.",
+    "Parking à 6 min d'Orly et de Roissy-CDG, dès 14 € les 24 h. La navette vous dépose au terminal et vous aide avec vos bagages, à l'aller comme au retour. Voiture surveillée 24h/24.",
 };
 
 // The public site (header + footer) lives in (site)/layout.tsx; the shuttle team's

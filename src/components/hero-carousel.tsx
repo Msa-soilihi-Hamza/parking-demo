@@ -31,7 +31,8 @@ const SLIDES: {
     code: "CDG",
     name: "Escale Roissy-CDG",
     image: parkingRoissy,
-    alt: "Le parking de Roissy-CDG vu du ciel : places sur dalles engazonnées, à l'ombre des arbres",
+    // Photo by engin akyurt on Unsplash (Unsplash License: free, credit not required).
+    alt: "Le parking de Roissy-CDG : des rangées de voitures le long d'allées bordées d'arbres",
   },
 ];
 

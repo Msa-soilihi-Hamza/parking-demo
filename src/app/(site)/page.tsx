@@ -1,8 +1,6 @@
 import {
   ArrowRightIcon,
   CameraIcon,
-  CheckIcon,
-  ChevronRightIcon,
   LockKeyholeIcon,
   LuggageIcon,
   MapPinIcon,
@@ -137,13 +135,6 @@ export default function LandingPage() {
         </Suspense>
       </section>
 
-      {/* Key numbers */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6">
-        <Suspense fallback={<Skeleton className="h-[28rem] w-full rounded-[2rem]" />}>
-          <KeyNumbers />
-        </Suspense>
-      </section>
-
       {/* Prices: the stay-length tiers, then the simulator */}
       <section id="tarifs" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6">
         <Suspense fallback={<Skeleton className="h-96 w-full rounded-3xl" />}>
@@ -216,76 +207,6 @@ export default function LandingPage() {
         <ProcessSteps />
       </section>
 
-      {/* One button */}
-      <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
-        <div className="relative grid items-center gap-12 overflow-hidden rounded-[2rem] bg-primary px-6 pt-14 text-primary-foreground sm:px-12 md:grid-cols-2 md:pt-0">
-          <div
-            className="absolute -top-10 -right-10 size-56 bg-[radial-gradient(rgb(255_255_255/0.3)_1.5px,transparent_1.5px)] bg-size-[14px_14px]"
-            aria-hidden
-          />
-          <div className="relative md:py-16">
-            <h2 className="text-3xl font-extrabold leading-[1.2] tracking-[-0.035em] sm:text-4xl">
-              Un bouton.{" "}
-              <span className="rounded-lg bg-white box-decoration-clone px-2 pb-1 text-primary">La navette arrive.</span>
-            </h2>
-            <p className="mt-5 max-w-sm text-lg leading-relaxed text-white/85">
-              Bagages en main, un appui : la navette vient vous chercher au terminal, le chauffeur charge vos
-              bagages et vous ramène à votre voiture.
-            </p>
-          </div>
-
-          {/* The phone, cut by the block's bottom edge */}
-          <div className="relative flex justify-center self-end pt-4 md:pt-12" aria-hidden>
-            <div className="w-64 rounded-t-[2.75rem] border-x-[10px] border-t-[10px] border-neutral-950 bg-neutral-950 shadow-2xl shadow-black/40 sm:w-72">
-              <div className="rounded-t-[2.1rem] bg-white px-5 pt-3 pb-8 text-neutral-950">
-                <div className="flex items-center justify-between text-[11px] font-semibold">
-                  <span>18:42</span>
-                  <span className="h-5 w-20 rounded-full bg-neutral-950" />
-                  <span>5G</span>
-                </div>
-                <p className="mt-6 text-lg font-extrabold tracking-tight">Bon retour !</p>
-                <p className="text-xs text-neutral-500">Roissy-CDG · Terminal 2E</p>
-                {/* Slide-to-confirm: the knob nudges right to show the gesture */}
-                <div className="relative mt-6 flex h-16 items-center rounded-full bg-primary p-1.5 text-primary-foreground shadow-lg shadow-primary/30">
-                  <span className="relative z-10 grid size-13 place-items-center rounded-full bg-white text-primary shadow-md animate-[slide-hint_2.6s_ease-in-out_infinite] motion-reduce:animate-none">
-                    <LuggageIcon className="size-5" />
-                  </span>
-                  <span className="flex-1 text-center text-[13px] font-bold whitespace-nowrap sm:text-sm">J&apos;ai mes bagages</span>
-                  <span className="mr-3 hidden -space-x-2 sm:flex">
-                    <ChevronRightIcon className="size-4 opacity-40" />
-                    <ChevronRightIcon className="size-4 opacity-70" />
-                    <ChevronRightIcon className="size-4" />
-                  </span>
-                </div>
-                <p className="mt-2 text-center text-[11px] text-neutral-400">Appuyez dès que vous êtes prêt</p>
-                <ol className="mt-6 space-y-3 rounded-2xl bg-neutral-100 p-4 text-xs">
-                  {[
-                    { text: "Demande reçue", done: true },
-                    { text: "Navette en route", done: true },
-                    { text: "Arrivée au terminal", done: false },
-                  ].map((s) => (
-                    <li key={s.text} className="flex items-center gap-2.5">
-                      <span
-                        className={`grid size-5 place-items-center rounded-full ${
-                          s.done ? "bg-primary text-primary-foreground" : "border-2 border-primary"
-                        }`}
-                      >
-                        {s.done ? (
-                          <CheckIcon className="size-3" />
-                        ) : (
-                          <span className="size-1.5 animate-pulse rounded-full bg-primary" />
-                        )}
-                      </span>
-                      <span className={s.done ? "font-semibold" : "text-neutral-500"}>{s.text}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Where the two car parks are */}
       <section id="acces" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-24 sm:px-6">
         <Suspense fallback={<Skeleton className="h-[34rem] w-full rounded-3xl" />}>
@@ -304,7 +225,8 @@ export default function LandingPage() {
           <div>
             <h2 className="text-5xl font-extrabold tracking-[-0.035em] sm:text-6xl">Bon voyage.</h2>
             <p className="mt-3 text-white/70">
-              Un parking près de l&apos;aéroport, la navette avec vos bagages, une voiture surveillée jour et nuit.
+              Un parking à 6 min de l&apos;aéroport, la navette avec vos bagages, une voiture surveillée jour et
+              nuit.
             </p>
           </div>
           <Button
@@ -339,7 +261,7 @@ async function Hero() {
           Parking Orly &amp; Roissy-CDG
         </p>
         <h1 className="mt-5 text-4xl leading-[1.22] font-extrabold tracking-[-0.035em] sm:text-5xl">
-          Garez-vous près de l&apos;aéroport.{" "}
+          Garez-vous à 6 min de l&apos;aéroport.{" "}
           {/* One highlight, in the buttons' red; box-decoration-clone pads every wrapped line. */}
           <span className="rounded-lg bg-primary box-decoration-clone px-2 pb-1.5 text-primary-foreground">
             La navette vous dépose au terminal.
@@ -413,110 +335,6 @@ function HeroSkeleton() {
   );
 }
 
-const STAT_CARD = "flex flex-col rounded-3xl border border-white/10 bg-white/[0.04] p-6";
-
-async function KeyNumbers() {
-  const { cheapest, stats } = await getLandingData();
-  const place = cheapest ? (AIRPORT_CODES[cheapest.slug]?.label ?? cheapest.name) : null;
-  // The price of each of the first 14 days, after the stay-length discount.
-  const days = Array.from({ length: 14 }, (_, i) => {
-    const day = i + 1;
-    const discount = PRICE_TIERS.find((t) => day >= t.fromDay && day <= t.toDay)?.discount ?? 0;
-    return { day, share: 1 - discount };
-  });
-
-  return (
-    <div className="grid gap-10 rounded-[2rem] bg-neutral-950 px-6 text-white py-10 sm:px-10 sm:py-12 lg:grid-cols-[1fr_auto] lg:items-stretch lg:gap-12 dark:ring-1 dark:ring-white/10 dark:ring-inset">
-      {/* The words */}
-      <div className="flex flex-col justify-between gap-10">
-        <div>
-          <h2 className="max-w-md text-3xl font-extrabold leading-[1.2] tracking-[-0.035em] sm:text-4xl">
-            Un petit prix, <span className={highlight}>tout compris.</span>
-          </h2>
-          <p className="mt-5 max-w-sm leading-relaxed text-white/55">
-            La place, la navette jusqu&apos;au terminal, l&apos;aide pour les bagages et la surveillance du parking :
-            tout est dans le prix par jour, qui baisse avec la durée du séjour.
-          </p>
-        </div>
-        {stats.average !== null && (
-          <p className="flex items-center gap-3 text-sm">
-            <span className="text-3xl font-extrabold tracking-[-0.04em] tabular-nums">
-              {oneDecimal(stats.average)}
-            </span>
-            <span>
-              <Stars count={Math.round(stats.average)} />
-              <span className="mt-1 block text-white/55">note moyenne sur {stats.count} avis</span>
-            </span>
-          </p>
-        )}
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:w-[34rem]">
-        {/* The price, and how it falls with the stay */}
-        <div className={STAT_CARD}>
-          <p className="text-sm leading-snug">
-            <span className="font-bold text-red-400">
-              {cheapest ? `${formatEuros(cheapest.dailyRateCents)} les 24 h` : "Navette comprise"}
-            </span>
-            {place && ` à ${place}`}, puis <span className="font-bold whitespace-nowrap text-red-400">-20 %</span> dès le 4e
-            jour et <span className="font-bold whitespace-nowrap text-red-400">-40 %</span> dès le 8e
-          </p>
-          <p className="mt-6 flex items-baseline gap-1 text-6xl font-semibold tracking-[-0.05em] tabular-nums">
-            {cheapest ? (
-              <>
-                {(cheapest.dailyRateCents / 100).toLocaleString("fr-FR", {
-                  minimumFractionDigits: cheapest.dailyRateCents % 100 ? 2 : 0,
-                  maximumFractionDigits: 2,
-                })}
-                <span className="text-3xl text-white/55">€</span>
-              </>
-            ) : (
-              "—"
-            )}
-          </p>
-          <div className="mt-auto pt-8" aria-hidden>
-            <div className="flex h-28 items-end gap-1 border-b border-dashed border-primary/30">
-              {days.map(({ day, share }) => (
-                <span
-                  key={day}
-                  className="flex-1 rounded-t-[3px] bg-linear-to-t from-primary to-primary/55"
-                  style={{ height: `${share * 100}%`, opacity: share === 1 ? 1 : share === 0.8 ? 0.8 : 0.6 }}
-                />
-              ))}
-            </div>
-            {/* Labels under the day the price steps down (day 4, day 8) */}
-            <div className="relative mt-2 h-3 font-mono text-[10px] text-white/55">
-              <span className="absolute left-0">J1</span>
-              <span className="absolute left-[21.4%]">-20 %</span>
-              <span className="absolute left-[50%]">-40 %</span>
-              <span className="absolute right-0">J14</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Watched every hour (columns) of every day (rows) */}
-        <div className={STAT_CARD}>
-          <p className="text-sm leading-snug">
-            <span className="font-bold text-red-400">Surveillé 24h/24</span>, 7 jours sur 7, équipe sur place
-          </p>
-          <div className="mt-6 grid grid-cols-[repeat(24,minmax(0,1fr))] gap-[3px]" aria-hidden>
-            {Array.from({ length: 168 }, (_, i) => (
-              <span
-                key={i}
-                className="aspect-square rounded-full bg-primary"
-                style={{ opacity: 0.35 + ((i * 37) % 11) / 16 }}
-              />
-            ))}
-          </div>
-          <p className="mt-auto pt-8 text-6xl font-semibold tracking-[-0.05em] tabular-nums">
-            24/7
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 async function Locations() {
   const { parkings } = await getLandingData();
 
@@ -524,10 +342,10 @@ async function Locations() {
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 className="max-w-2xl text-3xl font-extrabold leading-[1.2] tracking-[-0.035em] sm:text-4xl">
-          Nos deux parkings, <span className={highlight}>tout près des aéroports.</span>
+          Nos deux parkings, <span className={highlight}>à 6 min des aéroports.</span>
         </h2>
         <p className="max-w-sm text-sm text-muted-foreground">
-          Un parking à côté d&apos;Orly, un autre à côté de Roissy-CDG. La navette fait le trajet jusqu&apos;à votre
+          Un parking à Orly, un autre à Roissy-CDG, chacun à 6 min de son aéroport. La navette fait le trajet jusqu&apos;à votre
           terminal, avec vos bagages.
         </p>
       </div>
@@ -552,12 +370,12 @@ async function Locations() {
                 </div>
                 <dl className="grid gap-2 border-t pt-4 text-sm">
                   <div className="flex justify-between gap-4">
-                    <dt className="text-muted-foreground">Terminaux desservis</dt>
-                    <dd className="text-right font-semibold">{p.terminals.join(", ")}</dd>
+                    <dt className="text-muted-foreground">Trajet en navette</dt>
+                    <dd className="font-semibold">6 min jusqu&apos;à l&apos;aéroport</dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-muted-foreground">Prix</dt>
-                    <dd className="font-semibold tabular-nums">Dès {formatEuros(p.dailyRateCents)} / jour</dd>
+                    <dt className="text-muted-foreground">Terminaux desservis</dt>
+                    <dd className="text-right font-semibold">{p.terminals.join(", ")}</dd>
                   </div>
                 </dl>
                 <div className="mt-auto flex flex-wrap gap-3">

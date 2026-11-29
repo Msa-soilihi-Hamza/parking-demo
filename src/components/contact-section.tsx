@@ -11,6 +11,10 @@ import { CONTACT_MESSAGE_MAX_LENGTH, contactSchema } from "@/lib/validation";
 /** Answers the landing page already gives elsewhere, gathered in one place. */
 const FAQ = [
   {
+    q: "À quelle distance de l'aéroport est le parking ?",
+    a: "À 6 minutes en navette, à Orly comme à Roissy-CDG. Le chauffeur vous dépose devant votre terminal.",
+  },
+  {
     q: "La navette est-elle comprise dans le prix ?",
     a: "Oui, à l'aller comme au retour. Le chauffeur vous dépose devant votre terminal et vous aide à décharger vos bagages, puis il vient vous chercher au retour et les recharge avec vous.",
   },
