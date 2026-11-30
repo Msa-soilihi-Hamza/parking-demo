@@ -23,10 +23,10 @@ import { PriceSimulator } from "@/components/price-simulator";
 import { ProcessSteps } from "@/components/process-steps";
 import { SUPPORT_PHONE, SUPPORT_PHONE_HREF } from "@/lib/contact";
 import { formatEuros, PRICE_TIERS } from "@/lib/pricing";
+import { summarizeRatings } from "@/lib/review-stats";
 import { BANNER_PROMO_CODE } from "@/lib/promo";
 import { listParkings } from "@/server/bookings";
 import { getPublicOffer } from "@/server/promo-codes";
-import { getReviewStats, listPublishedReviews } from "@/server/reviews";
 
 // Hero text in a Revolut-like voice: Revolut's Aeonik Pro is a paid typeface, so this is
 // a free (OFL) geometric grotesque close to it.
@@ -47,7 +47,9 @@ const SECURITY = [
   { icon: ShieldCheckIcon, text: "Entrée et sortie contrôlées" },
 ];
 
-// Fictional reviews, shown only until enough real ones are published (said under the section).
+// The reviews on the landing page: fictional (a demo with a fictional brand, said under the
+// section). The figures shown beside them (count, average, share at 4 or 5 stars) are
+// computed from these same reviews, never from the database, so they always agree.
 const FICTIONAL_REVIEWS = [
   {
     stars: 5,
@@ -87,41 +89,25 @@ const FICTIONAL_REVIEWS = [
   },
 ];
 
-/** Real reviews replace the fictional ones from this many published reviews. */
-const MIN_REAL_REVIEWS = 3;
+const LANDING_REVIEWS = FICTIONAL_REVIEWS.map((r) => ({ ...r, id: r.name }));
+const LANDING_REVIEW_STATS = summarizeRatings(FICTIONAL_REVIEWS.map((r) => r.stars));
 
-type LandingReview = { id: string; stars: number; text: string; name: string; trip: string };
-
-const monthYear = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "Europe/Paris" });
 const oneDecimal = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 // One set of queries per request, shared by every section of the page.
 const getLandingData = cache(async () => {
   await connection();
-  const [parkings, published, stats, offer] = await Promise.all([
+  const [parkings, offer] = await Promise.all([
     listParkings(),
-    listPublishedReviews(6),
-    getReviewStats(),
     // The banner's code, applied by the quote card while it works.
     getPublicOffer(BANNER_PROMO_CODE),
   ]);
-
-  const real = published.length >= MIN_REAL_REVIEWS;
-  const reviews: LandingReview[] = real
-    ? published.map((r) => ({
-        id: r.id,
-        stars: r.rating,
-        text: r.comment,
-        name: r.authorName,
-        trip: `${r.parkingName.replace("Escale ", "")} · ${monthYear.format(r.createdAt)}`,
-      }))
-    : FICTIONAL_REVIEWS.map((r) => ({ ...r, id: r.name }));
 
   const cheapest = parkings.reduce<(typeof parkings)[number] | null>(
     (min, p) => (!min || p.dailyRateCents < min.dailyRateCents ? p : min),
     null,
   );
-  return { parkings, offer, stats, real, reviews, cheapest };
+  return { parkings, offer, stats: LANDING_REVIEW_STATS, reviews: LANDING_REVIEWS, cheapest };
 });
 
 export default function LandingPage() {
@@ -473,7 +459,7 @@ async function Prices() {
 }
 
 async function ReviewsSection() {
-  const { real, reviews, stats } = await getLandingData();
+  const { reviews, stats } = await getLandingData();
   const satisfied = Math.round(stats.satisfiedShare * 100);
   return (
     <section id="avis" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-24 sm:px-6">
@@ -518,7 +504,7 @@ async function ReviewsSection() {
                 />
               ))}
             </span>
-            <p className="relative mt-2 text-sm text-white/75">sur {stats.count} avis vérifiés</p>
+            <p className="relative mt-2 text-sm text-white/75">sur {stats.count} avis</p>
             <div className="relative mt-8 border-t border-white/15 pt-6">
               <div className="flex items-baseline justify-between text-sm">
                 <span className="text-white/85">4 ou 5 étoiles</span>
@@ -564,9 +550,7 @@ async function ReviewsSection() {
         </div>
       </div>
       <p className="mt-6 text-xs text-muted-foreground">
-        {real
-          ? "Avis laissés par nos clients après leur retour, publiés avec leur accord."
-          : "Commentaires fictifs : projet de démonstration. La note et le nombre d'avis viennent des clients."}
+        Avis, note et pourcentage fictifs : projet de démonstration.
       </p>
     </section>
   );
