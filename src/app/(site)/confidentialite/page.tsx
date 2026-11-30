@@ -7,7 +7,7 @@ const CONTACT = "msahamza738@gmail.com";
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Règles de confidentialité" updated="27 octobre 2026">
+    <LegalPage title="Règles de confidentialité" updated="29 novembre 2026">
       <p>
         Escale Parking est un <strong>projet de démonstration</strong> réalisé par Msa Soilihi Hamza, développeur
         web, pour présenter son travail. La marque Escale est fictive : aucun parking réel n&apos;est exploité et
@@ -43,6 +43,17 @@ export default function PrivacyPage() {
             qu&apos;il soit publié sur le site avec votre prénom et l&apos;initiale de votre nom.
           </li>
           <li>
+            <strong>Vos messages</strong>, si vous nous écrivez depuis le formulaire de contact : votre nom, votre
+            adresse e-mail et votre message. Ils nous arrivent par e-mail, pour vous répondre.
+          </li>
+          <li>
+            <strong>La mesure d&apos;audience</strong>, seulement si vous l&apos;acceptez : les pages vues, les clics,
+            les étapes de la réservation que vous franchissez, les erreurs techniques rencontrées, le type
+            d&apos;appareil et de navigateur, et une localisation approximative (pays, ville) déduite de votre adresse
+            IP. Si vous êtes connecté, ces données sont reliées à l&apos;identifiant interne de votre compte, jamais à
+            votre e-mail ni à votre nom.
+          </li>
+          <li>
             <strong>Le paiement</strong> est traité entièrement par Stripe, en mode test. Nous ne voyons ni ne
             gardons jamais de numéro de carte.
           </li>
@@ -57,11 +68,23 @@ export default function PrivacyPage() {
             Vous envoyer les e-mails liés à votre réservation : code de connexion, confirmation, suivi de la
             navette, demande d&apos;avis. Aucun e-mail publicitaire.
           </li>
-          <li>Protéger le site contre les abus (limitation du nombre de tentatives de connexion).</li>
+          <li>Vous répondre quand vous nous écrivez.</li>
+          <li>
+            Protéger le site contre les abus (limitation du nombre de tentatives de connexion et de messages).
+          </li>
+          <li>
+            Si vous l&apos;acceptez, comprendre comment le site est utilisé pour l&apos;améliorer : pages les plus
+            vues, étapes de la réservation où l&apos;on abandonne, erreurs à corriger.
+          </li>
         </ul>
         <p>
-          Ces traitements reposent sur l&apos;exécution du service que vous demandez (votre compte et votre
-          réservation) et, pour la publication de votre avis, sur votre consentement.
+          Ces traitements reposent sur l&apos;exécution du service que vous demandez (votre compte, votre
+          réservation, la réponse à votre message) et, pour la publication de votre avis et la mesure
+          d&apos;audience, sur votre consentement, que vous pouvez retirer à tout moment.
+        </p>
+        <p>
+          Le site enregistre aussi, sans aucune donnée personnelle, quelques événements techniques (une place
+          retenue, un paiement confirmé) pour vérifier que la réservation fonctionne.
         </p>
       </LegalSection>
 
@@ -80,6 +103,10 @@ export default function PrivacyPage() {
           <li>
             <strong>Google</strong> : envoi des e-mails (Gmail) et, si vous la choisissez, connexion avec Google.
           </li>
+          <li>
+            <strong>PostHog</strong> : mesure d&apos;audience, seulement si vous l&apos;acceptez, hébergée dans
+            l&apos;Union européenne.
+          </li>
         </ul>
         <p>
           Certains de ces services étant situés aux États-Unis, vos données peuvent y être transférées. L&apos;équipe
@@ -88,11 +115,21 @@ export default function PrivacyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="Cookies">
+      <LegalSection title="Cookies" id="cookies">
         <p>
-          Le site n&apos;utilise que des cookies nécessaires à son fonctionnement : le cookie de session qui vous
-          garde connecté, et ceux qui permettent à l&apos;équipe d&apos;accéder à ses espaces. Aucun cookie de
-          mesure d&apos;audience ni de publicité.
+          <strong>Sans votre accord</strong>, le site n&apos;utilise que ce qui est nécessaire à son
+          fonctionnement : le cookie de session qui vous garde connecté, ceux qui permettent à l&apos;équipe
+          d&apos;accéder à ses espaces, et la mémoire de votre choix sur les cookies, gardée dans votre navigateur.
+        </p>
+        <p>
+          <strong>Avec votre accord</strong>, donné dans le bandeau « Vos données, votre choix », PostHog dépose
+          aussi un cookie de mesure d&apos;audience, gardé un an. Il permet de reconnaître votre navigateur
+          d&apos;une visite à l&apos;autre. Si vous refusez, ce cookie n&apos;est jamais déposé et aucune donnée
+          de visite n&apos;est envoyée à PostHog.
+        </p>
+        <p>
+          Vous pouvez changer d&apos;avis à tout moment avec le lien « Gérer les cookies », en bas de chaque page.
+          Aucun cookie publicitaire n&apos;est utilisé.
         </p>
       </LegalSection>
 
@@ -101,8 +138,9 @@ export default function PrivacyPage() {
           Votre compte et vos réservations sont gardés tant que vous ne supprimez pas votre compte. Les sessions de
           connexion expirent d&apos;elles-mêmes. Quand vous supprimez votre compte, vos réservations restent pour la
           comptabilité (montants et dates) mais ne portent plus votre nom, votre e-mail, votre téléphone ni votre
-          immatriculation. S&apos;agissant d&apos;une démonstration, les données de test peuvent être effacées à
-          tout moment.
+          immatriculation. Les messages du formulaire de contact restent dans notre boîte e-mail le temps de vous
+          répondre. Les données de mesure d&apos;audience sont gardées dans PostHog et effacées sur simple demande.
+          S&apos;agissant d&apos;une démonstration, les données de test peuvent être effacées à tout moment.
         </p>
       </LegalSection>
 

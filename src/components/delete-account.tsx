@@ -15,6 +15,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import posthog from "posthog-js";
 import { authClient } from "@/lib/auth-client";
 
 /**
@@ -73,7 +74,10 @@ export function DeleteAccount({ email, activeReference }: { email: string; activ
                   setError("");
                   const { error } = await authClient.deleteUser({ callbackURL: "/compte/supprime" });
                   if (error) setError("La demande n'a pas pu être envoyée. Réessayez.");
-                  else setSent(true);
+                  else {
+                    posthog.capture("account_deletion_requested");
+                    setSent(true);
+                  }
                 })
               }
             >

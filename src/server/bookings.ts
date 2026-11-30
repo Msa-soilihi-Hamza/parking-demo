@@ -7,6 +7,7 @@ import { finalPrice, quote, type PriceBreakdown, type PriceLine } from "@/lib/pr
 import { normalizePromoCode, promoDiscountCents, promoLabel, promoProblem } from "@/lib/promo";
 import { firstFreeSpot, isValidSpot, spotRange } from "@/lib/spots";
 import { sendBookingConfirmation, sendWalkInConfirmation } from "@/server/mailer";
+import { logToPostHog } from "@/server/posthog-log";
 
 /** A verified but unpaid booking holds its spot for this long (Stripe Checkout's minimum). */
 export const PAYMENT_HOLD_MINUTES = 30;
@@ -317,6 +318,8 @@ export async function confirmPayment(bookingId: string): Promise<boolean> {
     .where(and(eq(bookings.id, bookingId), eq(bookings.status, "pending_payment")))
     .returning();
   if (!confirmed) return false;
+
+  logToPostHog("Booking payment confirmed", { payment_method: confirmed.paymentMethod });
 
   const [parking] = await db.select().from(parkings).where(eq(parkings.id, confirmed.parkingId));
   try {

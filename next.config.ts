@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
+// PostHog's settings, under either name: POSTHOG_* (what Vercel suggests, to avoid its
+// NEXT_PUBLIC_ warning) or NEXT_PUBLIC_POSTHOG_*. The project token is public by design
+// (it only sends events), so `env` below hands both to the browser under one name.
+const posthogToken = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN || process.env.POSTHOG_PROJECT_TOKEN || "";
+const posthogHost = process.env.NEXT_PUBLIC_POSTHOG_HOST || process.env.POSTHOG_HOST || "";
+const posthogAssetsHost = posthogHost && posthogHost.replace(".i.posthog.com", "-assets.i.posthog.com");
 
 // Content Security Policy without a nonce (Next.js CSP guide, "Without Nonces"): a nonce
 // forces every page to render per request, which cacheComponents' static shells can't do.
@@ -9,12 +15,12 @@ const isDev = process.env.NODE_ENV === "development";
 // React needs eval in development only.
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${posthogAssetsHost ? ` ${posthogAssetsHost}` : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  "connect-src 'self'",
-  "worker-src 'self'",
+  `connect-src 'self'${posthogHost ? ` ${posthogHost}` : ""}${posthogAssetsHost ? ` ${posthogAssetsHost}` : ""}`,
+  "worker-src 'self' blob:",
   "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -28,6 +34,10 @@ const CSP_HEADER = "Content-Security-Policy-Report-Only";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  env: {
+    NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: posthogToken,
+    NEXT_PUBLIC_POSTHOG_HOST: posthogHost,
+  },
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,

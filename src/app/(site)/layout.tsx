@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { AccountDock } from "@/components/account-link";
+import { CookieSettingsButton } from "@/components/cookie-banner";
 import { SiteDock } from "@/components/site-nav";
 import { SUPPORT_PHONE, SUPPORT_PHONE_HREF } from "@/lib/contact";
 
@@ -34,7 +35,8 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
             ·{" "}
             <Link href="/conditions" className="hover:text-foreground hover:underline">
               Conditions
-            </Link>
+            </Link>{" "}
+            · <CookieSettingsButton className="hover:text-foreground hover:underline" />
           </span>
         </div>
       </footer>

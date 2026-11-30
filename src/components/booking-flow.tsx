@@ -17,6 +17,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { useFormValidation } from "@/components/use-form-validation";
 import { useStayQuote } from "@/components/use-stay-quote";
+import posthog from "posthog-js";
+import { resetAnalytics } from "@/lib/analytics-consent";
 import { authClient } from "@/lib/auth-client";
 import { formatEuros, quote } from "@/lib/pricing";
 import { parisLocalToDate } from "@/lib/time";
@@ -124,13 +126,30 @@ export function BookingFlow({
     const message = check.errorFor(name);
     return message ? <FieldError>{message}</FieldError> : null;
   };
+  const submitPromo = (source: "manual" | "offer") => {
+    const promo = source === "offer" ? offer?.code : promoInput.trim().toUpperCase();
+    if (!promo) return;
+    posthog.capture("promo_code_submitted", { source });
+    setPromoInput(promo);
+    setAppliedPromo(promo);
+  };
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_300px] lg:items-start">
       <div className="space-y-8">
         <form
           action={submitDetails}
-          onSubmit={check.onSubmit}
+          onSubmit={(event) => {
+            check.onSubmit(event);
+            if (!event.defaultPrevented && charged && price?.ok) {
+              posthog.capture("booking_checkout_started", {
+                parking_slug: slug,
+                stay_days: price.days,
+                passenger_count: Number(passengers),
+                has_promo: Boolean(charged.promo),
+              });
+            }
+          }}
           onInput={check.onInput}
           noValidate
           id="booking-form"
@@ -215,7 +234,8 @@ export function BookingFlow({
                   variant="ghost"
                   size="sm"
                   onClick={async () => {
-                    await authClient.signOut();
+                    const { error } = await authClient.signOut();
+                    if (!error) resetAnalytics();
                     router.refresh();
                   }}
                 >
@@ -343,7 +363,7 @@ export function BookingFlow({
                       // Enter applies the code instead of submitting the booking.
                       if (e.key === "Enter") {
                         e.preventDefault();
-                        setAppliedPromo(promoInput.trim().toUpperCase());
+                        submitPromo("manual");
                       }
                     }}
                     autoCapitalize="characters"
@@ -355,7 +375,7 @@ export function BookingFlow({
                     type="button"
                     variant="outline"
                     disabled={!promoInput.trim()}
-                    onClick={() => setAppliedPromo(promoInput.trim().toUpperCase())}
+                    onClick={() => submitPromo("manual")}
                   >
                     Appliquer
                   </Button>
@@ -416,10 +436,7 @@ export function BookingFlow({
                 </span>
                 <button
                   type="button"
-                  onClick={() => {
-                    setPromoInput(offer.code);
-                    setAppliedPromo(offer.code);
-                  }}
+                  onClick={() => submitPromo("offer")}
                   className="h-9 rounded-lg bg-white px-3.5 text-sm font-semibold text-neutral-950 transition-colors hover:bg-white/90 focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:outline-none"
                 >
                   Appliquer

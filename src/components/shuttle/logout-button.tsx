@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { forgetThisDevice } from "@/components/shuttle/push-toggle";
+import { resetAnalytics } from "@/lib/analytics-consent";
 import { authClient } from "@/lib/auth-client";
 import type { TeamSpace } from "@/lib/permissions";
 
@@ -53,7 +54,8 @@ export function LogoutButton({ space }: { space: TeamSpace }) {
               startTransition(async () => {
                 // As the dialog says: no more customer requests on this device.
                 await forgetThisDevice().catch((error) => console.error("Push unsubscribe failed", error));
-                await authClient.signOut();
+                const { error } = await authClient.signOut();
+                if (!error) resetAnalytics();
                 router.push("/");
                 router.refresh();
               })

@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useFormValidation } from "@/components/use-form-validation";
 import { cn } from "@/lib/utils";
 import { REVIEW_MAX_LENGTH as MAX_LENGTH, reviewSchema } from "@/lib/validation";
+import posthog from "posthog-js";
 
 const LABELS = ["", "Très déçu", "Déçu", "Correct", "Bien", "Parfait"];
 
@@ -24,7 +25,16 @@ export function ReviewForm({ token }: { token: string }) {
   const shown = hover || rating;
 
   return (
-    <form action={formAction} onSubmit={check.onSubmit} onInput={check.onInput} noValidate className="space-y-5">
+    <form
+      action={formAction}
+      onSubmit={(event) => {
+        check.onSubmit(event);
+        if (!event.defaultPrevented) posthog.capture("review_submitted", { rating, publish_consent: consent });
+      }}
+      onInput={check.onInput}
+      noValidate
+      className="space-y-5"
+    >
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="rating" value={rating} />
       {consent && <input type="hidden" name="publishConsent" value="on" />}

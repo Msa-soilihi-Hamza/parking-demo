@@ -4,6 +4,7 @@ import { Loader2Icon, LogOutIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { resetAnalytics } from "@/lib/analytics-consent";
 import { authClient } from "@/lib/auth-client";
 
 export function SignOutButton() {
@@ -16,7 +17,8 @@ export function SignOutButton() {
       disabled={pending}
       onClick={() =>
         startTransition(async () => {
-          await authClient.signOut();
+          const { error } = await authClient.signOut();
+          if (!error) resetAnalytics();
           router.push("/");
           router.refresh();
         })

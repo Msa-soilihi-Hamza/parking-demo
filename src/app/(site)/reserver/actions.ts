@@ -17,6 +17,7 @@ import {
   renewHold,
 } from "@/server/bookings";
 import { closeCheckoutSession, createCheckoutSession, getStripe } from "@/server/stripe";
+import { logToPostHog } from "@/server/posthog-log";
 
 export type QuoteInput = { parking: string; dropoffAt: string; returnAt: string; promoCode?: string };
 
@@ -95,6 +96,7 @@ export async function submitDetailsAction(_prev: DetailsState, formData: FormDat
     { userId: session.user.id, email: session.user.email },
   );
   if (!held.ok) return { error: held.error, values };
+  logToPostHog("Booking hold created", { parking_slug: held.parking.slug, passenger_count: data.passengers });
   // An account created with an e-mail code has no name yet: take the one just typed.
   if (!session.user.name) {
     await db.update(user).set({ name: data.customerName }).where(and(eq(user.id, session.user.id), eq(user.name, "")));
@@ -123,6 +125,10 @@ async function startCheckout(bookingId: string): Promise<DetailsState> {
       if (held.booking.stripeSessionId) await renewHold(held.booking.id);
       const session = await createCheckoutSession(held.booking, held.parking);
       await attachStripeSession(held.booking.id, session.id);
+      logToPostHog("Stripe checkout session created", {
+        parking_slug: held.parking.slug,
+        is_retry: Boolean(held.booking.stripeSessionId),
+      });
       checkoutUrl = session.url!;
     }
   } catch (error) {

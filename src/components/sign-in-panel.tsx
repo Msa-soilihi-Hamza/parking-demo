@@ -9,6 +9,7 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Separator } from "@/components/ui/separator";
+import posthog from "posthog-js";
 import { authClient } from "@/lib/auth-client";
 import { signInEmailSchema } from "@/lib/validation";
 
@@ -65,6 +66,7 @@ export function SignInPanel({
       setInfo("");
       const { error } = await authClient.emailOtp.sendVerificationOtp({ email: parsed.data.email, type: "sign-in" });
       if (error) return setError(messageFor(error));
+      posthog.capture("sign_in_code_requested", { mode });
       setOtp("");
       setStep("code");
       setInfo("Code envoyé.");

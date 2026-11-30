@@ -7,7 +7,7 @@ const CONTACT = "msahamza738@gmail.com";
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Conditions d'utilisation" updated="26 octobre 2026">
+    <LegalPage title="Conditions d'utilisation" updated="29 novembre 2026">
       <LegalSection title="Un projet de démonstration">
         <p>
           Escale Parking est un <strong>projet de démonstration</strong> réalisé par Msa Soilihi Hamza, développeur
@@ -61,10 +61,15 @@ export default function TermsPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="Données personnelles">
+      <LegalSection title="Données personnelles et cookies">
         <p>
           Ce qui est gardé et pourquoi est expliqué dans les{" "}
           <Link href="/confidentialite">règles de confidentialité</Link>.
+        </p>
+        <p>
+          La mesure d&apos;audience (PostHog) n&apos;est active que si vous l&apos;acceptez dans le bandeau des
+          cookies. La refuser ne change rien à l&apos;utilisation du site : vous pouvez réserver de la même façon.
+          Votre choix se modifie à tout moment avec le lien « Gérer les cookies », en bas de chaque page.
         </p>
       </LegalSection>
 

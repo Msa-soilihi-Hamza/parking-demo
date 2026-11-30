@@ -7,6 +7,7 @@ import { useFormValidation } from "@/components/use-form-validation";
 import { SUPPORT_PHONE_HREF } from "@/lib/contact";
 import { cn } from "@/lib/utils";
 import { CONTACT_MESSAGE_MAX_LENGTH, contactSchema } from "@/lib/validation";
+import posthog from "posthog-js";
 
 /** Answers the landing page already gives elsewhere, gathered in one place. */
 const FAQ = [
@@ -111,7 +112,10 @@ function ContactForm({ onAgain }: { onAgain: () => void }) {
       ) : (
         <form
           action={formAction}
-          onSubmit={check.onSubmit}
+          onSubmit={(event) => {
+            check.onSubmit(event);
+            if (!event.defaultPrevented) posthog.capture("contact_message_submitted");
+          }}
           onInput={check.onInput}
           noValidate
           className="relative space-y-4"
